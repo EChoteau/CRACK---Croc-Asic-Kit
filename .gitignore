@@ -88,3 +88,8 @@
 #/openroad/src
 #yosys
 /yosys/out
+cime.sh
+
+# CRACK : sorties de run_flow.sh, elles restent sur la machine d'exécution
+/logs/
+/klayout/lvs/
