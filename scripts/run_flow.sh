@@ -468,7 +468,9 @@ drc_report() {
 
   # VAL-15 / VAL-16 : en mode full, antenna et densité font partie du deck
   if [[ "$mode" == "full" ]]; then
-    log_check VAL-15 MANUEL "antenna incluse dans le DRC full : voir la ligne 'antenna' de drc_full_summary.txt"
+    local n_ant
+    n_ant=$(echo "$rules" | awk 'NF && $2 ~ /^[Aa]nt/ {s+=$1} END{print s+0}')
+    log_check VAL-15 MANUEL "antenna incluse dans le DRC full : $n_ant violation(s) de règles Ant* (vérifier les noms de règles dans rule_decks/antenna.drc)"
     log_check VAL-16 MANUEL "densité vérifiée sur le GDS SANS fill : règles *Fil.* attendues tant que --fill n'est pas fait"
   fi
 }
