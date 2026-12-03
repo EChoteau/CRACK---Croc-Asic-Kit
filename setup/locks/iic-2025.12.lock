@@ -1,0 +1,58 @@
+# =============================================================================
+#  CRACK - fichier de versions ("lock") pour install_native.sh
+#
+#  Versions identiques à l'image Docker hpretl/iic-osic-tools:2025.12
+#  (source : IIC-OSIC-TOOLS, tag 2025.12, _build/tool_metadata.yml et
+#   _build/images/*/scripts/install.sh).
+#
+#  Pour un autre jeu de versions : copier ce fichier, changer LOCK_NAME et les
+#  REF/URL, puis lancer   bash setup/install_native.sh internet --lock <fichier>
+#  Chaque lock s'installe dans son propre dossier : plusieurs jeux de versions
+#  peuvent cohabiter.
+# =============================================================================
+
+LOCK_NAME="iic-2025.12"
+LOCK_DESC="Versions de l'image Docker hpretl/iic-osic-tools:2025.12"
+
+# --- Outils ------------------------------------------------------------------
+YOSYS_REPO="https://github.com/YosysHQ/yosys.git"
+YOSYS_REF="v0.60"
+
+# Plugin SystemVerilog (yosys-slang), installé dans le dossier de Yosys
+SLANG_REPO="https://github.com/povik/yosys-slang.git"
+SLANG_REF="23e0653c85f6ed4127e665a2529b069ce550e967"
+
+VERILATOR_REPO="https://github.com/verilator/verilator.git"
+VERILATOR_REF="v5.042"
+
+# Bender : binaire officiel (le conteneur le compile depuis la branche
+# principale, qui était la 0.29.1 au moment du build de l'image)
+BENDER_REF="0.29.1"
+BENDER_URL="https://github.com/pulp-platform/bender/releases/download/v0.29.1/bender-0.29.1-x86_64-linux-gnu-ubuntu24.04.tar.gz"
+
+KLAYOUT_REPO="https://github.com/KLayout/klayout.git"
+KLAYOUT_REF="v0.30.5"
+
+OPENROAD_REPO="https://github.com/The-OpenROAD-Project/OpenROAD.git"
+OPENROAD_REF="fecb04286909edf06917b67c76d756d21a36ae96"
+
+RISCV_REPO="https://github.com/riscv-collab/riscv-gnu-toolchain.git"
+RISCV_REF="2025.12.18"
+RISCV_SUBMODULES="binutils gcc newlib gdb"   # seuls sous-modules utiles (newlib)
+RISCV_MULTILIB="rv64gc-lp64d--;rv32i-ilp32--;rv32e-ilp32e--;rv32imcb-ilp32--"
+
+# --- Dépendances d'OpenROAD (mêmes versions que l'image) ----------------------
+ORTOOLS_REF="9.11"
+ORTOOLS_URL="https://github.com/google/or-tools/releases/download/v9.11/or-tools_amd64_ubuntu-24.04_cpp_v9.11.4210.tar.gz"
+
+CUDD_REPO="https://github.com/The-OpenROAD-Project/cudd.git"
+CUDD_REF="3.0.0"
+
+LEMON_REPO="https://github.com/The-OpenROAD-Project/lemon-graph.git"
+LEMON_REF="1.3.1"
+
+SPDLOG_REPO="https://github.com/gabime/spdlog.git"
+SPDLOG_REF="v1.15.1"
+
+GTEST_REPO="https://github.com/google/googletest.git"
+GTEST_REF="v1.13.0"

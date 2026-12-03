@@ -16,6 +16,9 @@
 #   RUN_ID=baseline_open_ihp130 ./scripts/run_detached.sh all
 #   RUN_ID=drc_analyse_1        ./scripts/run_detached.sh drc_report full
 #   DRC_JOBS=8 RUN_ID=essai     ./scripts/run_detached.sh drc
+#   RUN_ID=baseline_open_ihp130 ./scripts/run_detached.sh signoff   # gds + drc + lvs à la suite
+# Ne pas lancer plusieurs étapes à la suite avec ce script : elles partiraient en
+# parallèle. Utiliser all ou signoff, qui enchaînent dans un seul conteneur.
 #
 # Variables transmises au conteneur : RUN_ID, DRC_JOBS, CROC_PDK (si définies).
 # Sans RUN_ID, un nom est généré (open_ihp130_AAAAMMJJ_HHMM).
@@ -25,8 +28,6 @@
 #   logs/<RUN_ID>/       dossier de run habituel (checks.txt, timing.txt...)
 # Conteneur nommé croc_<RUN_ID> : un seul run à la fois (les runs partagent
 # openroad/save, klayout/out... et s'écraseraient). FORCE=1 pour passer outre.
-#
-# ajout droit git
 # =============================================================================
 set -euo pipefail
 
@@ -113,6 +114,13 @@ case "${1:-}" in
     fi
     NAME="${PREFIX}${RUN_ID}"
 
+    # Conteneur du même nom déjà présent (même arrêté ou en création) : refus
+    if docker ps -a --filter "name=^${NAME}\$" --format '{{.Names}}' 2>/dev/null | grep -qx "$NAME"; then
+      echo "[ERREUR] un conteneur $NAME existe déjà ($(docker ps -a --filter "name=^${NAME}\$" --format '{{.Status}}'))." >&2
+      echo "Attends la fin (status), ou supprime-le : docker rm -f $NAME" >&2
+      exit 1
+    fi
+
     if [[ -n "$(running)" && "${FORCE:-0}" != "1" ]]; then
       echo "[ERREUR] un run est déjà en cours :" >&2
       running | sed 's/^/  /' >&2
@@ -138,16 +146,20 @@ case "${1:-}" in
     pid=$!
     disown "$pid" 2>/dev/null || true
 
-    # Le conteneur doit apparaître dans les secondes qui suivent
-    for _ in 1 2 3 4 5 6 7 8 9 10; do
+    # Le conteneur doit apparaître (sa création peut prendre du temps sur une machine lente)
+    for _ in $(seq 1 60); do
       sleep 1
       running | grep -qx "$NAME" && break
+      kill -0 "$pid" 2>/dev/null || break        # docker compose déjà terminé : inutile d'attendre
     done
     if running | grep -qx "$NAME"; then
       echo "[OK] lancé : $NAME  (${inner})"
       echo "     suivre : ./scripts/run_detached.sh log $RUN_ID"
       echo "     état   : ./scripts/run_detached.sh status"
       echo "     arrêt  : ./scripts/run_detached.sh stop $RUN_ID"
+    elif kill -0 "$pid" 2>/dev/null; then
+      echo "[ATTENTION] $NAME pas encore démarré après 60 s, mais docker compose tourne toujours." >&2
+      echo "            Vérifier dans 1 min : ./scripts/run_detached.sh status (ne pas relancer d'étape avant)." >&2
     else
       echo "[ERREUR] le conteneur $NAME n'est pas apparu. Dernières lignes de $OUT :" >&2
       tail -n 15 "$OUT" >&2
