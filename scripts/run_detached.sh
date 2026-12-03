@@ -25,6 +25,8 @@
 #   logs/<RUN_ID>/       dossier de run habituel (checks.txt, timing.txt...)
 # Conteneur nommé croc_<RUN_ID> : un seul run à la fois (les runs partagent
 # openroad/save, klayout/out... et s'écraseraient). FORCE=1 pour passer outre.
+#
+# ajout droit git
 # =============================================================================
 set -euo pipefail
 

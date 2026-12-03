@@ -33,6 +33,9 @@
 #
 # Etapes implémentées : synth, backend, gds, drc, lvs
 # A ajouter : STA multi-coins (VAL-10, après extraction SPEF)
+
+# ajout droit git
+
 # =============================================================================
 set -euo pipefail   # arrêt à la 1re erreur, variable non définie = erreur,
                     # et code retour d'un pipe = celui de la commande qui échoue
